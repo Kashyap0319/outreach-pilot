@@ -1,0 +1,6 @@
+id,company,email,phone,website,source,status,created_at
+1,TechNova Solutions,info@technova.example.com,+919876543210,https://technova.example.com,scraper,New,2026-02-01 10:00:00
+2,BrightEdge Media,hello@brightedge.example.com,+919876543211,https://brightedge.example.com,csv_import,New,2026-02-01 11:00:00
+3,Starter Labs,contact@starterlabs.example.com,+919876543212,https://starterlabs.example.com,scraper,Contacted,2026-01-28 09:30:00
+4,GrowFast Digital,team@growfast.example.com,+919876543213,https://growfast.example.com,manual,Replied,2026-01-25 14:00:00
+5,Pixel Perfect Studio,hi@pixelperfect.example.com,,https://pixelperfect.example.com,scraper,Converted,2026-01-20 10:00:00

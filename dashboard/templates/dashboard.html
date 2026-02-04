@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OutreachPilot | Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #1e293b;
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #334155;
+        }
+
+        .navbar h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #38bdf8;
+        }
+
+        .navbar h1 span { color: #f1f5f9; }
+
+        .navbar .actions { display: flex; gap: 12px; }
+
+        .btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #38bdf8;
+            color: #0f172a;
+        }
+
+        .btn-primary:hover { background: #7dd3fc; }
+
+        .btn-secondary {
+            background: #334155;
+            color: #e2e8f0;
+        }
+
+        .btn-secondary:hover { background: #475569; }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid #334155;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover { transform: translateY(-2px); }
+
+        .stat-card .label {
+            font-size: 13px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #f1f5f9;
+        }
+
+        .stat-card.blue .value { color: #38bdf8; }
+        .stat-card.green .value { color: #4ade80; }
+        .stat-card.yellow .value { color: #fbbf24; }
+        .stat-card.purple .value { color: #a78bfa; }
+        .stat-card.red .value { color: #f87171; }
+        .stat-card.cyan .value { color: #22d3ee; }
+
+        /* Sections */
+        .section {
+            margin-bottom: 32px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .section-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #f1f5f9;
+        }
+
+        /* Tables */
+        .table-wrapper {
+            background: #1e293b;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            background: #334155;
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        tbody td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #334155;
+            font-size: 14px;
+        }
+
+        tbody tr:hover { background: #334155; }
+
+        /* Status badges */
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-new { background: #1e3a5f; color: #38bdf8; }
+        .badge-contacted { background: #3b2f1a; color: #fbbf24; }
+        .badge-replied { background: #1a3b2f; color: #4ade80; }
+        .badge-converted { background: #2d1a4e; color: #a78bfa; }
+        .badge-lost { background: #3b1a1a; color: #f87171; }
+        .badge-sent { background: #1a3b2f; color: #4ade80; }
+        .badge-failed { background: #3b1a1a; color: #f87171; }
+        .badge-pending { background: #3b2f1a; color: #fbbf24; }
+        .badge-inprogress { background: #1e3a5f; color: #38bdf8; }
+        .badge-delivered { background: #1a3b2f; color: #4ade80; }
+
+        /* Pipeline visualization */
+        .pipeline {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .pipeline-stage {
+            flex: 1;
+            background: #1e293b;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid #334155;
+        }
+
+        .pipeline-stage .count {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .pipeline-stage .name {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 4px;
+            text-transform: uppercase;
+        }
+
+        .pipeline-arrow {
+            color: #475569;
+            font-size: 24px;
+        }
+
+        /* Grid layout for tables */
+        .tables-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .tables-grid {
+                grid-template-columns: 1fr;
+            }
+            .pipeline {
+                flex-direction: column;
+            }
+            .pipeline-arrow {
+                transform: rotate(90deg);
+            }
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 24px;
+            color: #475569;
+            font-size: 13px;
+            border-top: 1px solid #1e293b;
+            margin-top: 32px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>Outreach<span>Pilot</span></h1>
+        <div class="actions">
+            <button class="btn btn-secondary" onclick="location.reload()">Refresh</button>
+            <a href="/report" class="btn btn-primary">Download Report</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card blue">
+                <div class="label">Total Leads</div>
+                <div class="value">{{ stats.total_leads }}</div>
+            </div>
+            <div class="stat-card green">
+                <div class="label">Emails Sent</div>
+                <div class="value">{{ stats.emails_sent }}</div>
+            </div>
+            <div class="stat-card cyan">
+                <div class="label">WhatsApp Sent</div>
+                <div class="value">{{ stats.whatsapp_sent }}</div>
+            </div>
+            <div class="stat-card yellow">
+                <div class="label">Replies</div>
+                <div class="value">{{ stats.replied }}</div>
+            </div>
+            <div class="stat-card purple">
+                <div class="label">Conversions</div>
+                <div class="value">{{ stats.converted }}</div>
+            </div>
+            <div class="stat-card green">
+                <div class="label">Conversion Rate</div>
+                <div class="value">{{ stats.conversion_rate }}%</div>
+            </div>
+            <div class="stat-card cyan">
+                <div class="label">Active Projects</div>
+                <div class="value">{{ stats.active_projects }}</div>
+            </div>
+            <div class="stat-card red">
+                <div class="label">Lost Leads</div>
+                <div class="value">{{ stats.lost }}</div>
+            </div>
+        </div>
+
+        <!-- Lead Pipeline -->
+        <div class="section">
+            <div class="section-header">
+                <h2>Lead Pipeline</h2>
+            </div>
+            <div class="pipeline">
+                <div class="pipeline-stage">
+                    <div class="count" style="color: #38bdf8;">{{ stats.new_leads }}</div>
+                    <div class="name">New</div>
+                </div>
+                <div class="pipeline-arrow">&rarr;</div>
+                <div class="pipeline-stage">
+                    <div class="count" style="color: #fbbf24;">{{ stats.contacted }}</div>
+                    <div class="name">Contacted</div>
+                </div>
+                <div class="pipeline-arrow">&rarr;</div>
+                <div class="pipeline-stage">
+                    <div class="count" style="color: #4ade80;">{{ stats.replied }}</div>
+                    <div class="name">Replied</div>
+                </div>
+                <div class="pipeline-arrow">&rarr;</div>
+                <div class="pipeline-stage">
+                    <div class="count" style="color: #a78bfa;">{{ stats.converted }}</div>
+                    <div class="name">Converted</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tables -->
+        <div class="tables-grid">
+            <!-- Recent Leads -->
+            <div class="section">
+                <div class="section-header">
+                    <h2>Recent Leads</h2>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Company</th>
+                                <th>Email</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for lead in recent_leads %}
+                            <tr>
+                                <td>{{ lead.id }}</td>
+                                <td>{{ lead.company }}</td>
+                                <td>{{ lead.email }}</td>
+                                <td>
+                                    <span class="badge badge-{{ lead.status|lower|replace(' ', '') }}">
+                                        {{ lead.status }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% if not recent_leads %}
+                            <tr><td colspan="4" style="text-align:center; color:#64748b; padding:24px;">No leads yet</td></tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="section">
+                <div class="section-header">
+                    <h2>Recent Activity</h2>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Channel</th>
+                                <th>Recipient</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in recent_logs %}
+                            <tr>
+                                <td>{{ log.channel }}</td>
+                                <td>{{ log.recipient }}</td>
+                                <td>{{ log.message_type }}</td>
+                                <td>
+                                    <span class="badge badge-{{ log.status|lower }}">
+                                        {{ log.status }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% if not recent_logs %}
+                            <tr><td colspan="4" style="text-align:center; color:#64748b; padding:24px;">No activity yet</td></tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Clients / Projects -->
+        <div class="section">
+            <div class="section-header">
+                <h2>Client Projects</h2>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Company</th>
+                            <th>Email</th>
+                            <th>Project</th>
+                            <th>Status</th>
+                            <th>Deadline</th>
+                            <th>Converted</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for client in clients %}
+                        <tr>
+                            <td>{{ client.id }}</td>
+                            <td>{{ client.company }}</td>
+                            <td>{{ client.email }}</td>
+                            <td>{{ client.project_name or '-' }}</td>
+                            <td>
+                                <span class="badge badge-{{ client.project_status|lower|replace(' ', '') }}">
+                                    {{ client.project_status }}
+                                </span>
+                            </td>
+                            <td>{{ client.deadline or '-' }}</td>
+                            <td>{{ client.converted_at }}</td>
+                        </tr>
+                        {% endfor %}
+                        {% if not clients %}
+                        <tr><td colspan="7" style="text-align:center; color:#64748b; padding:24px;">No clients yet</td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        OutreachPilot &mdash; End-to-End Outreach Automation System
+    </div>
+
+    <script>
+        // Auto-refresh every 30 seconds
+        setTimeout(function() { location.reload(); }, 30000);
+    </script>
+</body>
+</html>
